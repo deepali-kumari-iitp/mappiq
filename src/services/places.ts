@@ -133,7 +133,7 @@ function savePlacesToCache(key: string, places: MapPlace[]) {
 function isValidCoordinate(
   longitude: number | undefined,
   latitude: number | undefined
-): longitude is number {
+): boolean {
   return (
     typeof longitude === "number" &&
     typeof latitude === "number" &&
@@ -194,7 +194,11 @@ async function fetchMapboxCategory(
         feature.geometry?.coordinates?.[1] ??
         properties.coordinates?.latitude;
 
-      if (!isValidCoordinate(longitude, latitude)) {
+      if (
+        typeof longitude !== "number" ||
+        typeof latitude !== "number" ||
+        !isValidCoordinate(longitude, latitude)
+      ) {
         return null;
       }
 
@@ -294,6 +298,8 @@ function parseOSMPlaces(data: OSMResponse): MapPlace[] {
 
       if (
         !name?.trim() ||
+        typeof longitude !== "number" ||
+        typeof latitude !== "number" ||
         !isValidCoordinate(longitude, latitude)
       ) {
         return null;

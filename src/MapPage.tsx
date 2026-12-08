@@ -1273,12 +1273,18 @@ export default function MapPage() {
       const seen = new Set<string>();
 
       features.forEach((feature, index) => {
-        const properties = feature.properties ?? {};
+        // Mapbox GL's rendered-feature type can vary by package version.
+        // Narrow the runtime feature shape before reading GeoJSON fields.
+        const trafficFeature = feature as unknown as {
+          id?: string | number;
+          properties?: Record<string, unknown>;
+        };
+        const properties = trafficFeature.properties ?? {};
         const congestion = properties.congestion;
         const closed = properties.closed === "yes" ||
           properties.closed === true;
         const id = String(
-          feature.id ??
+          trafficFeature.id ??
           `${properties.class ?? "road"}-${congestion ?? "unknown"}-${index}`
         );
 
@@ -1308,7 +1314,12 @@ export default function MapPage() {
       const feature = event.features?.[0];
       if (!feature) return;
 
-      const properties = feature.properties ?? {};
+      // Keep the event feature compatible across Mapbox GL type versions.
+      const trafficFeature = feature as unknown as {
+        id?: string | number;
+        properties?: Record<string, unknown>;
+      };
+      const properties = trafficFeature.properties ?? {};
       const rawCongestion = properties.congestion;
       const congestion: CongestionLevel =
         rawCongestion === "low" ||
